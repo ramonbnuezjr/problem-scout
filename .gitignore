@@ -5,3 +5,7 @@ __pycache__/
 data/scout.db
 .env
 reports/*.md
+*.egg-info/
+build/
+dist/
+.DS_Store
