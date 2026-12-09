@@ -1,0 +1,11 @@
+scores:
+  - name: Real
+    question: Is a named person stuck on this right now?
+  - name: Fit
+    question: Can a Pi, robot, drone, or script solve it?
+  - name: Effort
+    question: Can you build a first version in 6 blocks or fewer?
+  - name: Kit
+    question: Can you start with what you own (Pi 5, Camera Module 3, OLED, LCD1602, DHT11)?
+  - name: Story
+    question: Would the build teach something worth a post?

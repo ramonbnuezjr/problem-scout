@@ -1,0 +1,20 @@
+[project]
+name = "problem-scout"
+version = "0.1.0"
+description = "Daily researcher for buildable problems"
+requires-python = ">=3.11"
+dependencies = [
+  "feedparser>=6.0,<7",
+  "requests>=2.32,<3",
+  "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<9"]
+
+[tool.setuptools.packages.find]
+include = ["scout*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
