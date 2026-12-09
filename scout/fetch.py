@@ -33,8 +33,21 @@ def fetch_rss_feeds(sources: dict) -> list[Post]:
                 title = getattr(entry, "title", "").strip()
                 summary = getattr(entry, "summary", "").strip()
                 person = getattr(entry, "author", "") or "unnamed poster"
-                published = getattr(entry, "published", "") or getattr(entry, "updated", "")
-                posts.append(Post(title, f"{title}\n{summary}", feed["name"], getattr(entry, "link", ""), person, published))
+                published = getattr(entry, "published", "") or getattr(
+                    entry,
+                    "updated",
+                    "",
+                )
+                posts.append(
+                    Post(
+                        title,
+                        f"{title}\n{summary}",
+                        feed["name"],
+                        getattr(entry, "link", ""),
+                        person,
+                        published,
+                    )
+                )
     return posts
 
 
@@ -49,14 +62,21 @@ def fetch_hn_ask(limit: int = 100) -> list[Post]:
         text = (hit.get("story_text") or hit.get("comment_text") or "").strip()
         if not title:
             continue
-        posts.append(Post(
-            title,
-            f"{title}\n{text}",
-            "Hacker News Ask HN",
-            hit.get("url") or f"https://news.ycombinator.com/item?id={hit.get('objectID')}",
-            hit.get("author") or "anonymous poster",
-            hit.get("created_at") or datetime.now(timezone.utc).isoformat(),
-        ))
+        posts.append(
+            Post(
+                title,
+                f"{title}\n{text}",
+                "Hacker News Ask HN",
+                hit.get("url")
+                or (
+                    "https://news.ycombinator.com/item?id="
+                    f"{hit.get('objectID')}"
+                ),
+                hit.get("author") or "anonymous poster",
+                hit.get("created_at")
+                or datetime.now(timezone.utc).isoformat(),
+            )
+        )
     return posts
 
 
