@@ -1,0 +1,87 @@
+from scout.fetch import Post
+from scout.main import dedupe_against_history, run_status, similarity_to_history
+from scout.memory import Memory
+
+
+HISTORY = Post(
+    "Greenhouse sensor alert",
+    "Greenhouse sensor alert\nText me when the greenhouse temperature drops at night",
+    "SE Pi",
+    "https://example.com/old",
+    "Mina",
+    "",
+)
+
+
+def make_post(title, body, link):
+    return Post(title, f"{title}\n{body}", "SE Pi", link, "Sam", "")
+
+
+def history_posts():
+    return [
+        HISTORY,
+        make_post(
+            "Pi 5 camera not detected",
+            "I have a Pi 5 and the camera is not detected. I tried a new cable "
+            "and the problem is still there. How do I fix this on the Pi?",
+            "https://example.com/camera",
+        ),
+        make_post(
+            "Relay clicks but the pump does not run",
+            "I have a relay on the Pi and the pump does not run when I switch "
+            "it. Is there a way to test if the problem is the relay or the pump?",
+            "https://example.com/pump",
+        ),
+    ]
+
+
+NEW_PROBLEM = make_post(
+    "VL53L0X gives random readings on a Pi Zero",
+    "I have a VL53L0X distance sensor on a Pi Zero and the readings are "
+    "random. How do I debug this? Is there a way to tell if the problem is "
+    "the wiring or the sensor?",
+    "https://example.com/new",
+)
+
+
+def test_new_problem_survives_dedupe_against_real_history(tmp_path):
+    memory = Memory(str(tmp_path / "scout.db"))
+    memory.save_posts(history_posts())
+
+    assert dedupe_against_history([NEW_PROBLEM], memory) == [NEW_PROBLEM]
+
+
+def test_near_copy_of_history_is_dropped(tmp_path):
+    memory = Memory(str(tmp_path / "scout.db"))
+    memory.save_posts([HISTORY])
+    repost = Post(
+        HISTORY.title,
+        HISTORY.text + " please",
+        "Hacker News",
+        "https://example.com/repost",
+        "Sam",
+        "",
+    )
+
+    assert dedupe_against_history([repost], memory) == []
+
+
+def test_similarity_is_a_fraction_between_zero_and_one():
+    corpus = [f"{HISTORY.title} {HISTORY.text}"]
+
+    assert similarity_to_history("anything", []) == 0.0
+    assert similarity_to_history(corpus[0], corpus) == 1.0
+    unrelated = similarity_to_history("quadcopter motor vibration", corpus)
+    assert 0.0 <= unrelated < 0.45
+
+
+def test_run_status_flags_silent_sources_and_total_dedupe():
+    assert run_status([], fresh=10, candidates=4) == "ok"
+    assert run_status(["r/x"], fresh=10, candidates=4) == "warn: no posts from r/x"
+    assert run_status([], fresh=0, candidates=0) == "ok"
+    assert run_status([], fresh=56, candidates=0) == (
+        "warn: all 56 fresh posts dropped as duplicates"
+    )
+    assert run_status(["r/x"], fresh=5, candidates=0) == (
+        "warn: no posts from r/x; all 5 fresh posts dropped as duplicates"
+    )

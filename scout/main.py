@@ -4,7 +4,7 @@ import argparse
 import logging
 import sys
 
-from scout.fetch import empty_sources, fetch_all, load_sources
+from scout.fetch import Post, empty_sources, fetch_all, load_sources
 from scout.filter import keyword_filter
 from scout.memory import Memory
 from scout.report import write_digest
@@ -12,17 +12,50 @@ from scout.researcher import score_with_claude
 from scout.retrieval import search
 
 
+# Fraction of an exact copy's score at which a post counts as a repeat.
+# On 2026-12-10, real new questions scored 0.13-0.22; a near-copy scored 0.99.
 DEDUP_THRESHOLD = 0.45
 
 
-def dedupe_against_history(posts, memory: Memory, threshold: float = DEDUP_THRESHOLD):
+def similarity_to_history(text: str, corpus: list[str]) -> float:
+    """Score how closely text matches past posts, from 0.0 (new) to 1.0 (copy).
+
+    search() returns raw BM25 points, which have no upper limit. Dividing the
+    best match by the score the text earns against itself turns those points
+    into a fraction, so a fixed threshold means the same thing as history grows.
+    """
+    if not corpus:
+        return 0.0
+    if text in corpus:
+        return 1.0
+    results = search(corpus + [text], text, k=len(corpus) + 1)
+    self_score = next((r["score"] for r in results if r["text"] == text), 0.0)
+    others = [r["score"] for r in results if r["text"] != text]
+    if self_score <= 0 or not others:
+        return 0.0
+    return min(max(others) / self_score, 1.0)
+
+
+def dedupe_against_history(
+    posts: list[Post], memory: Memory, threshold: float = DEDUP_THRESHOLD
+) -> list[Post]:
+    """Keep only posts that are not about a problem already in history."""
     corpus = memory.list_corpus()
-    unique = []
-    for post in posts:
-        matches = search(corpus, f"{post.title} {post.text}", k=3)
-        if not matches or matches[0]["score"] < threshold:
-            unique.append(post)
-    return unique
+    return [
+        post
+        for post in posts
+        if similarity_to_history(f"{post.title} {post.text}", corpus) < threshold
+    ]
+
+
+def run_status(silent: list[str], fresh: int, candidates: int) -> str:
+    """Summarize a run as "ok" or a warning naming what went quietly wrong."""
+    warnings = []
+    if silent:
+        warnings.append(f"no posts from {', '.join(silent)}")
+    if fresh and not candidates:
+        warnings.append(f"all {fresh} fresh posts dropped as duplicates")
+    return f"warn: {'; '.join(warnings)}" if warnings else "ok"
 
 
 def run_daily(root: str = ".") -> str:
@@ -32,13 +65,13 @@ def run_daily(root: str = ".") -> str:
 
     posts = fetch_all(sources)
     silent = empty_sources(load_sources(sources), posts)
-    status = f"warn: no posts from {', '.join(silent)}" if silent else "ok"
-    if silent:
-        print(f"WARNING: no posts from {', '.join(silent)}", file=sys.stderr)
     filtered = keyword_filter(posts)
     memory = Memory(db)
     fresh = [post for post in filtered if not memory.contains_link(post.link)]
     candidates = dedupe_against_history(fresh, memory)
+    status = run_status(silent, len(fresh), len(candidates))
+    if status != "ok":
+        print(f"WARNING: {status.removeprefix('warn: ')}", file=sys.stderr)
 
     try:
         entries = score_with_claude(candidates[:30], prompt)

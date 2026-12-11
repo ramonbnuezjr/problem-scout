@@ -88,3 +88,19 @@ Backed up the first digest before rerunning and restored it afterwards.
 - Before any manual rerun on a day the researcher already ran, copy that day's digest aside.
 - An empty rerun shortly after a real run is expected: deduplication is working.
 - Timestamps are stored in local time with UTC offset, so run records match report dates.
+
+## 2026-12-10 — Check what a score means before picking a threshold
+
+### Issue
+
+After the Stack Exchange swap, a run found 56 new questions and scored none of them. The "same problem as before?" check compared raw BM25 search scores (unbounded points; real posts scored 38–95) against a 0.45 threshold written for a 0-to-1 similarity, so every post looked like a duplicate. The first run hid the bug because history was empty. The run still reported `ok`.
+
+### Solution
+
+`similarity_to_history` divides a post's best match against history by the score it earns against an exact copy of itself, giving 0.0–1.0. On real data, new questions scored 0.13–0.22 and a near-copy 0.99, so 0.45 now separates them cleanly. A run where fresh posts exist but all are dropped is marked `warn: all N fresh posts dropped as duplicates`. `search(corpus, query, k)` is unchanged, so Mars RAG can still replace it later.
+
+### Application
+
+- Before comparing a score to a threshold, confirm the score's range on real data.
+- Test filters against realistic history, not an empty or one-item one. The first version of the new test used one short post and would have passed against the buggy code; verify a new test fails against the old code.
+- Treat "inputs in, nothing out" at any stage as a warning, not `ok`.
