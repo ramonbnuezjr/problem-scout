@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Iterable
@@ -8,6 +9,14 @@ import feedparser
 import requests
 import yaml
 
+
+logger = logging.getLogger(__name__)
+
+# Reddit asks automated clients to identify themselves as
+# platform:app-name:version. Anonymous requests are often refused with HTTP 429.
+USER_AGENT = "macos:problem-scout:0.1 (personal daily RSS digest)"
+RSS_SECTIONS = ("reddit_rss", "raspberry_pi_forum", "wildcard")
+HN_ASK_SOURCE = "Hacker News Ask HN"
 
 @dataclass(frozen=True)
 class Post:
@@ -26,9 +35,15 @@ def load_sources(path: str) -> dict:
 
 def fetch_rss_feeds(sources: dict) -> list[Post]:
     posts: list[Post] = []
-    for section in ("reddit_rss", "raspberry_pi_forum", "wildcard"):
+    for section in RSS_SECTIONS:
         for feed in sources.get(section, []) or []:
-            parsed = feedparser.parse(feed["url"])
+            parsed = feedparser.parse(feed["url"], agent=USER_AGENT)
+            if not parsed.entries:
+                logger.warning(
+                    "Feed %s returned no posts (HTTP status %s)",
+                    feed["name"],
+                    parsed.get("status", "unknown"),
+                )
             for entry in parsed.entries:
                 title = getattr(entry, "title", "").strip()
                 summary = getattr(entry, "summary", "").strip()
@@ -54,7 +69,12 @@ def fetch_rss_feeds(sources: dict) -> list[Post]:
 def fetch_hn_ask(limit: int = 100) -> list[Post]:
     url = "https://hn.algolia.com/api/v1/search_by_date"
     params = {"tags": "ask_hn", "hitsPerPage": limit}
-    response = requests.get(url, params=params, timeout=20)
+    response = requests.get(
+        url,
+        params=params,
+        headers={"User-Agent": USER_AGENT},
+        timeout=20,
+    )
     response.raise_for_status()
     posts: list[Post] = []
     for hit in response.json().get("hits", []):
@@ -66,7 +86,7 @@ def fetch_hn_ask(limit: int = 100) -> list[Post]:
             Post(
                 title,
                 f"{title}\n{text}",
-                "Hacker News Ask HN",
+                HN_ASK_SOURCE,
                 hit.get("url")
                 or (
                     "https://news.ycombinator.com/item?id="
@@ -97,3 +117,16 @@ def deduplicate_posts(posts: Iterable[Post]) -> list[Post]:
             seen.add(key)
             unique.append(post)
     return unique
+
+
+def empty_sources(sources: dict, posts: Iterable[Post]) -> list[str]:
+    """Return configured source names that produced no posts this run."""
+    names = [
+        feed["name"]
+        for section in RSS_SECTIONS
+        for feed in sources.get(section, []) or []
+    ]
+    if sources.get("hn_ask", {}).get("enabled", True):
+        names.append(HN_ASK_SOURCE)
+    found = {post.source for post in posts}
+    return [name for name in names if name not in found]

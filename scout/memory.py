@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sqlite3
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 
 
@@ -27,6 +28,11 @@ CREATE TABLE IF NOT EXISTS runs (
     status TEXT NOT NULL
 );
 """
+
+
+def local_timestamp() -> str:
+    """Return the current local time with its UTC offset, e.g. ...T19:11-05:00."""
+    return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
 class Memory:
@@ -60,8 +66,8 @@ class Memory:
             for post in posts:
                 cursor = connection.execute(
                     "INSERT OR IGNORE INTO posts "
-                    "(source, link, title, text, person, published) "
-                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    "(source, link, title, text, person, published, seen_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
                     (
                         post.source,
                         post.link,
@@ -69,6 +75,7 @@ class Memory:
                         post.text,
                         post.person,
                         post.published,
+                        local_timestamp(),
                     ),
                 )
                 saved += cursor.rowcount
@@ -84,7 +91,7 @@ class Memory:
     def record_run(self, candidates: int, digest: str, status: str) -> None:
         with self.connection() as connection:
             connection.execute(
-                "INSERT INTO runs(candidates, digest, status) "
-                "VALUES (?, ?, ?)",
-                (candidates, digest, status),
+                "INSERT INTO runs(ran_at, candidates, digest, status) "
+                "VALUES (?, ?, ?, ?)",
+                (local_timestamp(), candidates, digest, status),
             )

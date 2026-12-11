@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import logging
+import sys
 
-from scout.fetch import fetch_all
+from scout.fetch import empty_sources, fetch_all, load_sources
 from scout.filter import keyword_filter
 from scout.memory import Memory
 from scout.report import write_digest
@@ -29,6 +31,10 @@ def run_daily(root: str = ".") -> str:
     db = f"{root}/data/scout.db"
 
     posts = fetch_all(sources)
+    silent = empty_sources(load_sources(sources), posts)
+    status = f"warn: no posts from {', '.join(silent)}" if silent else "ok"
+    if silent:
+        print(f"WARNING: no posts from {', '.join(silent)}", file=sys.stderr)
     filtered = keyword_filter(posts)
     memory = Memory(db)
     fresh = [post for post in filtered if not memory.contains_link(post.link)]
@@ -39,7 +45,7 @@ def run_daily(root: str = ".") -> str:
         entries = entries[:5]
         digest = write_digest(entries, f"{root}/reports")
         memory.save_posts(candidates)
-        memory.record_run(len(candidates), str(digest), "ok")
+        memory.record_run(len(candidates), str(digest), status)
         return str(digest)
     except Exception as error:
         memory.record_run(len(candidates), "", f"error: {error}")
@@ -50,6 +56,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run the Problem Scout researcher")
     parser.add_argument("--root", default=".")
     args = parser.parse_args()
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
     print(run_daily(args.root))
 
 

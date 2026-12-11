@@ -9,6 +9,10 @@ from pathlib import Path
 from scout.fetch import Post
 
 
+# A first run sends up to 30 posts; Claude Code took ~2 minutes for 21.
+MODEL_TIMEOUT_SECONDS = 300
+
+
 def build_model_input(post: Post) -> dict:
     return {
         "title": post.title,
@@ -28,14 +32,23 @@ def score_with_claude(posts: list[Post], prompt_path: str) -> list[dict]:
     command = shutil.which("claude")
 
     if command:
-        process = subprocess.run(
-            [command, "-p", f"{prompt}\n\nCandidates:\n{payload}"],
-            capture_output=True,
-            text=True,
-            timeout=120,
-        )
-        if process.returncode == 0:
-            return parse_model_json(process.stdout)
+        try:
+            process = subprocess.run(
+                [command, "-p", f"{prompt}\n\nCandidates:\n{payload}"],
+                capture_output=True,
+                text=True,
+                timeout=MODEL_TIMEOUT_SECONDS,
+            )
+        except subprocess.TimeoutExpired as error:
+            raise RuntimeError(
+                f"Claude Code timed out after {MODEL_TIMEOUT_SECONDS} seconds"
+            ) from error
+        if process.returncode != 0:
+            detail = (process.stderr or process.stdout).strip()[-500:]
+            raise RuntimeError(
+                f"Claude Code exited with code {process.returncode}: {detail}"
+            )
+        return parse_model_json(process.stdout)
 
     fallback = os.getenv("ANTHROPIC_API_KEY")
     if fallback:
