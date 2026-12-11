@@ -3,3 +3,4 @@
 - 2026-12-10: A feed that returns zero posts is a failure, not a quiet day — Reddit answered HTTP 429 to all 7 feeds and the run still said "ok"; now every run lists silent sources in its status.
 - 2026-12-10: Prefer sources that welcome automated access (Stack Exchange API) over ones that block it (Reddit RSS); a polite User-Agent cannot change a site's policy.
 - 2026-12-10: Check a score's real range before setting a threshold — raw BM25 points (38–95) against a 0–1 cutoff of 0.45 dropped every post; normalize against a self-match.
+- 2026-12-10: Name the JSON shape in the prompt, reject any other shape in the parser, and keep the raw reply — a silent default turned a Claude reply into an empty digest that could not be diagnosed.

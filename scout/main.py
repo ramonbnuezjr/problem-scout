@@ -12,6 +12,9 @@ from scout.researcher import score_with_claude
 from scout.retrieval import search
 
 
+# Most posts sent to the model per run; keeps each call small and cheap.
+MAX_CANDIDATES = 30
+
 # Fraction of an exact copy's score at which a post counts as a repeat.
 # On 2026-12-10, real new questions scored 0.13-0.22; a near-copy scored 0.99.
 DEDUP_THRESHOLD = 0.45
@@ -62,6 +65,7 @@ def run_daily(root: str = ".") -> str:
     sources = f"{root}/config/sources.yaml"
     prompt = f"{root}/prompts/researcher.md"
     db = f"{root}/data/scout.db"
+    raw_output = f"{root}/data/last_model_output.txt"
 
     posts = fetch_all(sources)
     silent = empty_sources(load_sources(sources), posts)
@@ -74,10 +78,13 @@ def run_daily(root: str = ".") -> str:
         print(f"WARNING: {status.removeprefix('warn: ')}", file=sys.stderr)
 
     try:
-        entries = score_with_claude(candidates[:30], prompt)
+        # Only posts the model actually judged are marked seen; the rest stay
+        # eligible for the next run.
+        scored = candidates[:MAX_CANDIDATES]
+        entries = score_with_claude(scored, prompt, raw_output_path=raw_output)
         entries = entries[:5]
         digest = write_digest(entries, f"{root}/reports")
-        memory.save_posts(candidates)
+        memory.save_posts(scored)
         memory.record_run(len(candidates), str(digest), status)
         return str(digest)
     except Exception as error:

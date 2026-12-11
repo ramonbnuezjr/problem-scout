@@ -104,3 +104,19 @@ After the Stack Exchange swap, a run found 56 new questions and scored none of t
 - Before comparing a score to a threshold, confirm the score's range on real data.
 - Test filters against realistic history, not an empty or one-item one. The first version of the new test used one short post and would have passed against the buggy code; verify a new test fails against the old code.
 - Treat "inputs in, nothing out" at any stage as a warning, not `ok`.
+
+## 2026-12-10 — The prompt and the parser are one contract
+
+### Issue
+
+A run sent 30 questions to Claude, got a reply, and wrote an empty digest. The prompt said "return a JSON object" without naming its fields; the parser looked only for `"entries"` and silently returned an empty list otherwise. The raw reply was not kept, so the cause cannot be confirmed — a differently named field and "nothing was strong" both remain possible. The run also marked all 56 candidates as seen, though only 30 were sent to Claude.
+
+### Solution
+
+The prompt now states the exact shape, `{"entries": [...]}`. The parser raises an error naming the fields it found when `"entries"` is missing. Each reply is saved to `data/last_model_output.txt` (gitignored) before parsing. Only posts actually sent to the model (`MAX_CANDIDATES = 30`) are marked seen. The 56 posts from the bad run were deleted from the database so they could be judged again.
+
+### Application
+
+- Write the output shape into the prompt and check that exact shape in the parser; never default to "nothing".
+- Keep the last raw model reply so a surprising run can be diagnosed without paying for another call.
+- Mark items "seen" only after they were actually judged.

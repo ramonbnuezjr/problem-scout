@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 .data/
 data/scout.db
+data/last_model_output.txt
 .env
 reports/*.md
 *.egg-info/

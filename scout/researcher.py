@@ -23,7 +23,14 @@ def build_model_input(post: Post) -> dict:
     }
 
 
-def score_with_claude(posts: list[Post], prompt_path: str) -> list[dict]:
+def score_with_claude(
+    posts: list[Post], prompt_path: str, raw_output_path: str | None = None
+) -> list[dict]:
+    """Ask Claude Code to score posts and return the selected entries.
+
+    The raw reply is written to raw_output_path (when given) before parsing,
+    so a bad or surprising reply can be inspected after the run.
+    """
     if not posts:
         return []
 
@@ -48,6 +55,9 @@ def score_with_claude(posts: list[Post], prompt_path: str) -> list[dict]:
             raise RuntimeError(
                 f"Claude Code exited with code {process.returncode}: {detail}"
             )
+        if raw_output_path:
+            Path(raw_output_path).parent.mkdir(parents=True, exist_ok=True)
+            Path(raw_output_path).write_text(process.stdout, encoding="utf-8")
         return parse_model_json(process.stdout)
 
     fallback = os.getenv("ANTHROPIC_API_KEY")
@@ -67,5 +77,9 @@ def parse_model_json(output: str) -> list[dict]:
     except json.JSONDecodeError as error:
         raise RuntimeError("Model returned invalid JSON") from error
 
-    entries = parsed.get("entries", parsed if isinstance(parsed, list) else [])
-    return entries if isinstance(entries, list) else []
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("entries"), list):
+        found = sorted(parsed) if isinstance(parsed, dict) else type(parsed).__name__
+        raise RuntimeError(
+            f'Model reply has no "entries" list (found: {found})'
+        )
+    return parsed["entries"]

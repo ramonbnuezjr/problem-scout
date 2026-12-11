@@ -85,3 +85,35 @@ def test_run_status_flags_silent_sources_and_total_dedupe():
     assert run_status(["r/x"], fresh=5, candidates=0) == (
         "warn: no posts from r/x; all 5 fresh posts dropped as duplicates"
     )
+
+
+def test_only_posts_sent_to_the_model_are_marked_seen(tmp_path, monkeypatch):
+    from scout import main
+
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "sources.yaml").write_text("hn_ask:\n  enabled: false\n")
+    (tmp_path / "prompts").mkdir()
+    (tmp_path / "prompts" / "researcher.md").write_text("Score.")
+    posts = [
+        make_post(
+            f"Question {n}",
+            f"How do I fix widget{n} gadget{n} thing{n}?",
+            f"https://example.com/{n}",
+        )
+        for n in range(main.MAX_CANDIDATES + 5)
+    ]
+    sent = []
+
+    def fake_score(batch, prompt_path, raw_output_path=None):
+        sent.extend(batch)
+        return []
+
+    monkeypatch.setattr(main, "fetch_all", lambda path: posts)
+    monkeypatch.setattr(main, "score_with_claude", fake_score)
+
+    main.run_daily(str(tmp_path))
+
+    memory = Memory(str(tmp_path / "data" / "scout.db"))
+    assert len(sent) == main.MAX_CANDIDATES
+    assert all(memory.contains_link(post.link) for post in sent)
+    assert not any(memory.contains_link(post.link) for post in posts[len(sent):])
