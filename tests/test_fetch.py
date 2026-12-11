@@ -94,3 +94,82 @@ def test_empty_sources_lists_configured_feeds_with_no_posts():
         "r/quiet",
         "Hacker News Ask HN",
     ]
+
+
+class FakeResponse:
+    def __init__(self, payload, status_code=200):
+        self.payload = payload
+        self.status_code = status_code
+
+    def json(self):
+        return self.payload
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise fetch.requests.HTTPError(f"HTTP {self.status_code}")
+
+
+SE_ITEM = {
+    "title": "Pump won&#39;t stop &amp; floods tray",
+    "body": "<p>How do I stop the <code>relay</code> sticking?</p>",
+    "link": "https://raspberrypi.stackexchange.com/questions/1",
+    "owner": {"display_name": "Mina"},
+    "creation_date": 1765400000,
+}
+
+
+def test_stack_exchange_questions_become_clean_posts(monkeypatch):
+    calls = []
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        calls.append((url, params, headers))
+        return FakeResponse({"items": [SE_ITEM]})
+
+    monkeypatch.setattr(fetch.requests, "get", fake_get)
+    sources = {"stack_exchange": [{"name": "SE Pi", "site": "raspberrypi"}]}
+
+    [post] = fetch.fetch_stack_exchange(sources)
+
+    assert post.title == "Pump won't stop & floods tray"
+    assert post.text == (
+        "Pump won't stop & floods tray\nHow do I stop the relay sticking?"
+    )
+    assert post.source == "SE Pi"
+    assert post.person == "Mina"
+    assert post.link == SE_ITEM["link"]
+    assert post.published.startswith("2025-12-10")
+    url, params, headers = calls[0]
+    assert url.startswith("https://api.stackexchange.com/")
+    assert params["site"] == "raspberrypi"
+    assert params["filter"] == "withbody"
+    assert headers == {"User-Agent": fetch.USER_AGENT}
+
+
+def test_stack_exchange_failure_skips_site_and_warns(monkeypatch, caplog):
+    def fake_get(url, params=None, headers=None, timeout=None):
+        if params["site"] == "electronics":
+            return FakeResponse({"error_message": "throttled"}, status_code=400)
+        return FakeResponse({"items": [SE_ITEM]})
+
+    monkeypatch.setattr(fetch.requests, "get", fake_get)
+    sources = {
+        "stack_exchange": [
+            {"name": "SE EE", "site": "electronics"},
+            {"name": "SE Pi", "site": "raspberrypi"},
+        ]
+    }
+
+    with caplog.at_level("WARNING"):
+        posts = fetch.fetch_stack_exchange(sources)
+
+    assert [post.source for post in posts] == ["SE Pi"]
+    assert "SE EE" in caplog.text
+
+
+def test_empty_sources_includes_stack_exchange_sites():
+    sources = {
+        "stack_exchange": [{"name": "SE Pi", "site": "raspberrypi"}],
+        "hn_ask": {"enabled": False},
+    }
+
+    assert fetch.empty_sources(sources, []) == ["SE Pi"]

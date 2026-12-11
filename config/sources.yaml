@@ -1,18 +1,13 @@
-reddit_rss:
-  - name: "r/raspberry_pi"
-    url: "https://www.reddit.com/r/raspberry_pi/new/.rss"
-  - name: "r/robotics"
-    url: "https://www.reddit.com/r/robotics/new/.rss"
-  - name: "r/drones"
-    url: "https://www.reddit.com/r/drones/new/.rss"
-  - name: "r/esp32"
-    url: "https://www.reddit.com/r/esp32/new/.rss"
-  - name: "r/homeassistant"
-    url: "https://www.reddit.com/r/homeassistant/new/.rss"
-  - name: "r/AskElectronics"
-    url: "https://www.reddit.com/r/AskElectronics/new/.rss"
-  - name: "r/gardening"
-    url: "https://www.reddit.com/r/gardening/new/.rss"
+# Reddit was removed on 2026-12-10: it answers automated RSS requests with
+# HTTP 404/429. Stack Exchange's public API allows 300 requests/day without a
+# key; each run uses one request per site.
+stack_exchange:
+  - name: "Raspberry Pi Stack Exchange"
+    site: "raspberrypi"
+  - name: "Electrical Engineering Stack Exchange"
+    site: "electronics"
+  - name: "Robotics Stack Exchange"
+    site: "robotics"
 
 hn_ask:
   enabled: true
