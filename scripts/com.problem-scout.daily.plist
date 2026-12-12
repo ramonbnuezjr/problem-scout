@@ -7,7 +7,7 @@
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string>
-    <string>/Users/nuezr/coding_projects/problem-scout/scripts/run_daily.sh</string>
+    <string>/Users/ramonbnuezjr/coding_projects/problem-scout/scripts/run_daily.sh</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict>
@@ -17,11 +17,11 @@
     <integer>0</integer>
   </dict>
   <key>StandardOutPath</key>
-  <string>/Users/nuezr/coding_projects/problem-scout/data/daily.log</string>
+  <string>/Users/ramonbnuezjr/coding_projects/problem-scout/data/daily.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/nuezr/coding_projects/problem-scout/data/daily-error.log</string>
+  <string>/Users/ramonbnuezjr/coding_projects/problem-scout/data/daily-error.log</string>
   <key>WorkingDirectory</key>
-  <string>/Users/nuezr/coding_projects/problem-scout</string>
+  <string>/Users/ramonbnuezjr/coding_projects/problem-scout</string>
   <key>RunAtLoad</key>
   <false/>
 </dict>

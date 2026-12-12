@@ -206,3 +206,20 @@ The Kit question now says to count only the kit list, not the asker's equipment,
 **Update 2026-12-11:** Cybersecurity, including AI and agent security, was added to the Interest areas at the owner's request. No current source covers it beyond Hacker News.
 
 **Update 2026-12-11:** Information Security Stack Exchange was added as a source for the cybersecurity interest. Picks should stay on the defending side; if a digest suggests attacking systems the owner does not control, add that rule to the prompt explicitly.
+
+## 2026-12-11 — A scheduled job does not run in your terminal's environment
+
+### Issue
+
+Before installing the 06:00 launchd schedule, a review found two bugs that would have made every scheduled run fail silently. The plist pointed at `/Users/nuezr/...`, a home folder that does not exist on this Mac, so launchd would find no script and the error log path would not exist either. And launchd starts jobs with a minimal PATH (`/usr/bin:/bin:/usr/sbin:/sbin`) without reading `~/.zshrc`, so `claude` in `~/.local/bin` would not be found and every run would end with "No model available". Every manual run had worked, because the terminal inherits the full PATH from `~/.zshrc`.
+
+### Solution
+
+The plist now uses this Mac's real paths, and `scripts/run_daily.sh` adds `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin` to PATH before starting the researcher. `tests/test_schedule.py` checks that the plist's paths point at this checkout, that it runs at 06:00, and that the run script sets PATH. A simulated bare launchd environment found `claude` only after the fix.
+
+### Application
+
+- Test a scheduled job in the environment it will actually run in, not just from the terminal. `env -i HOME="$HOME" PATH=/usr/bin:/bin:/usr/sbin:/sbin` reproduces launchd's bare environment.
+- Never hard-code a home folder copied from another machine; check paths against the real one.
+- Make sure the failure path works too: an error log in a missing folder hides the failure it should record.
+- Review a schedule before installing it — once installed, failures happen when no one is watching.
