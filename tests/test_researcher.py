@@ -88,3 +88,55 @@ def test_raw_reply_is_saved_even_when_parsing_fails(
         researcher.score_with_claude([POST], prompt_file, raw_output_path=str(raw_path))
 
     assert raw_path.read_text(encoding="utf-8") == '{"picks": []}'
+
+
+RUBRIC_YAML = """scores:
+  - name: Real
+    question: Is a named person stuck on this right now?
+  - name: Interest
+    question: Does it touch robotics or quantum computing?
+"""
+
+
+def test_load_rubric_reads_names_and_questions(tmp_path):
+    path = tmp_path / "rubric.yaml"
+    path.write_text(RUBRIC_YAML, encoding="utf-8")
+
+    rubric = researcher.load_rubric(str(path))
+
+    assert [item["name"] for item in rubric] == ["Real", "Interest"]
+    assert rubric[1]["question"] == "Does it touch robotics or quantum computing?"
+
+
+def test_load_rubric_rejects_item_without_question(tmp_path):
+    path = tmp_path / "rubric.yaml"
+    path.write_text("scores:\n  - name: Real\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="question"):
+        researcher.load_rubric(str(path))
+
+
+def test_full_rubric_questions_reach_the_model(
+    monkeypatch, prompt_file, fake_claude, tmp_path
+):
+    rubric_path = tmp_path / "rubric.yaml"
+    rubric_path.write_text(RUBRIC_YAML, encoding="utf-8")
+    sent = {}
+
+    def fake_run(args, **kwargs):
+        sent["prompt"] = args[2]
+        return subprocess.CompletedProcess(args, 0, stdout='{"entries": []}', stderr="")
+
+    monkeypatch.setattr(researcher.subprocess, "run", fake_run)
+
+    researcher.score_with_claude([POST], prompt_file, rubric_path=str(rubric_path))
+
+    assert "- Real: Is a named person stuck on this right now?" in sent["prompt"]
+    assert "- Interest: Does it touch robotics or quantum computing?" in sent["prompt"]
+
+
+def test_project_rubric_has_interest_question():
+    rubric = researcher.load_rubric("config/rubric.yaml")
+    interest = next(item for item in rubric if item["name"] == "Interest")
+    for area in ("quantum computing", "blockchain", "robotics", "home"):
+        assert area in interest["question"].lower()

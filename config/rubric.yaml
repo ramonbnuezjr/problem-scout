@@ -9,3 +9,10 @@ scores:
     question: Can you start with what you own (Pi 5, Camera Module 3, OLED, LCD1602, DHT11)?
   - name: Story
     question: Would the build teach something worth a post?
+  - name: Interest
+    question: >-
+      Does it touch an area you find interesting: AI agents and voice;
+      displays, sensors, and enclosures; home and family; robotics and drones;
+      quantum computing; or blockchain? Interest does not depend on owned
+      hardware (no robot or drone is owned yet; Kit covers that). New things to
+      build and fixes for broken setups count equally.

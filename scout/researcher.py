@@ -6,6 +6,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import yaml
+
 from scout.fetch import Post
 
 
@@ -23,8 +25,32 @@ def build_model_input(post: Post) -> dict:
     }
 
 
+def load_rubric(path: str) -> list[dict]:
+    """Read rubric questions from YAML as [{"name": ..., "question": ...}].
+
+    Raises:
+        ValueError: if an item is missing its name or question.
+    """
+    with open(path, encoding="utf-8") as handle:
+        data = yaml.safe_load(handle) or {}
+    rubric = data.get("scores", [])
+    for item in rubric:
+        if not item.get("name") or not item.get("question"):
+            raise ValueError(f"Rubric item needs a name and a question: {item}")
+    return rubric
+
+
+def rubric_block(rubric: list[dict]) -> str:
+    """Format rubric questions for the prompt, one per line."""
+    lines = [f"- {item['name']}: {item['question']}" for item in rubric]
+    return "Rubric (score each from 1 to 5):\n" + "\n".join(lines)
+
+
 def score_with_claude(
-    posts: list[Post], prompt_path: str, raw_output_path: str | None = None
+    posts: list[Post],
+    prompt_path: str,
+    raw_output_path: str | None = None,
+    rubric_path: str | None = None,
 ) -> list[dict]:
     """Ask Claude Code to score posts and return the selected entries.
 
@@ -35,6 +61,8 @@ def score_with_claude(
         return []
 
     prompt = Path(prompt_path).read_text(encoding="utf-8")
+    if rubric_path:
+        prompt = f"{prompt}\n\n{rubric_block(load_rubric(rubric_path))}"
     payload = json.dumps([build_model_input(post) for post in posts], ensure_ascii=False)
     command = shutil.which("claude")
 

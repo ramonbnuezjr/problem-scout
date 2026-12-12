@@ -92,6 +92,9 @@ def test_only_posts_sent_to_the_model_are_marked_seen(tmp_path, monkeypatch):
 
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "sources.yaml").write_text("hn_ask:\n  enabled: false\n")
+    (tmp_path / "config" / "rubric.yaml").write_text(
+        "scores:\n  - name: Real\n    question: Is someone stuck?\n"
+    )
     (tmp_path / "prompts").mkdir()
     (tmp_path / "prompts" / "researcher.md").write_text("Score.")
     posts = [
@@ -104,7 +107,7 @@ def test_only_posts_sent_to_the_model_are_marked_seen(tmp_path, monkeypatch):
     ]
     sent = []
 
-    def fake_score(batch, prompt_path, raw_output_path=None):
+    def fake_score(batch, prompt_path, raw_output_path=None, rubric_path=None):
         sent.extend(batch)
         return []
 

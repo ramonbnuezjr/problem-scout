@@ -9,7 +9,7 @@ from scout.fetch import Post, empty_sources, fetch_all, load_sources
 from scout.filter import keyword_filter
 from scout.memory import Memory
 from scout.report import write_digest
-from scout.researcher import score_with_claude
+from scout.researcher import load_rubric, score_with_claude
 from scout.retrieval import search
 
 
@@ -84,6 +84,7 @@ def run_daily(root: str = ".") -> str:
     prompt = f"{root}/prompts/researcher.md"
     db = f"{root}/data/scout.db"
     raw_output = f"{root}/data/last_model_output.txt"
+    rubric_path = f"{root}/config/rubric.yaml"
 
     posts = fetch_all(sources)
     silent = empty_sources(load_sources(sources), posts)
@@ -99,9 +100,12 @@ def run_daily(root: str = ".") -> str:
         # Only posts the model actually judged are marked seen; the rest stay
         # eligible for the next run.
         scored = take_turns(candidates)[:MAX_CANDIDATES]
-        entries = score_with_claude(scored, prompt, raw_output_path=raw_output)
+        entries = score_with_claude(
+            scored, prompt, raw_output_path=raw_output, rubric_path=rubric_path
+        )
         entries = entries[:5]
-        digest = write_digest(entries, f"{root}/reports")
+        names = [item["name"] for item in load_rubric(rubric_path)]
+        digest = write_digest(entries, f"{root}/reports", score_names=names)
         memory.save_posts(scored)
         memory.record_run(len(candidates), str(digest), status)
         return str(digest)

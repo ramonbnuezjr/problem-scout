@@ -5,3 +5,5 @@
 - 2026-12-10: Check a score's real range before setting a threshold — raw BM25 points (38–95) against a 0–1 cutoff of 0.45 dropped every post; normalize against a self-match.
 - 2026-12-10: Name the JSON shape in the prompt, reject any other shape in the parser, and keep the raw reply — a silent default turned a Claude reply into an empty digest that could not be diagnosed.
 - 2026-12-11: Apply a cap after taking turns across sources, and make every fetcher fail alone — fetch order decided the whole digest, and an HN outage could have crashed the run.
+- 2026-12-11: config/rubric.yaml was never read — the model saw only five score names; a test that loads the real config file proves it is wired in.
+- 2026-12-11: Even a dislike is a data point — "none of these appeal" exposed an unread rubric, a missing Interest question, and help-desk-heavy sources; trace a reaction to its cause before changing the rubric.

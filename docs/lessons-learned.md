@@ -136,3 +136,36 @@ The model sees at most 30 posts per run, taken in fetch order. On 2026-12-10 tha
 - When a limit cuts a list, decide who gets cut on purpose; "first come, first served" favors whatever happens to run first.
 - Every source fetcher should fail on its own: log, return nothing, and let the run's status report it.
 - Fair ordering only shares out what exists — on a day one source has a backlog, it will still dominate.
+
+## 2026-12-11 — A config file nothing reads is not configuration
+
+### Issue
+
+`config/rubric.yaml` held five full scoring questions and the owned-hardware list, but no code read it. The prompt gave Claude only the names ("Real, Fit, Effort, Kit, and Story"), so Claude guessed what each meant and never saw the kit list. The report also hard-coded those five names. None of the 9 picks on 2026-12-10 appealed to the owner, and the rubric had no question about the owner's interests.
+
+### Solution
+
+The researcher now reads the rubric and appends every question to the prompt; the report shows whatever scores the rubric lists, in rubric order. Added an `Interest` question listing the owner's areas (AI agents and voice; displays, sensors, enclosures; home and family; robotics and drones; quantum computing; blockchain). It states that interest does not depend on owned hardware, so it does not double-count Kit. Troubleshooting and new-build problems are scored equally, by the owner's choice.
+
+### Application
+
+- For every config file, check that some code reads it — a test that loads the real file is cheap proof.
+- Give the model the full question, not a label; a label invites guessing.
+- "None of these appeal to me" is data: it points at missing rubric questions or sources, not at the model.
+- Sources must cover the interests too: quantum computing and blockchain have no source yet beyond Hacker News.
+
+## 2026-12-11 — Even a dislike is a data point
+
+### Issue
+
+The owner read the 2026-12-10 digest and found that none of the 9 picks appealed, "not even a little bit." It would have been easy to dismiss that as taste, or as a bad day for sources.
+
+### Solution
+
+The reaction was treated as data and traced. It exposed three separate causes: the rubric file was never read by the code; the rubric had no question about the owner's interests; and the sources (help-desk sites) lean toward troubleshooting. Each got its own fix or decision — only one of them was a rubric change.
+
+### Application
+
+- A reaction you don't like — "none of these appeal to me" — is as useful as one you do. Record it rather than shrugging it off.
+- A dislike says something is off, not which part. Trace it before changing anything: is the rubric actually being used? Is a question missing? Are the sources bringing in the right material? Is the model misreading the question?
+- One reaction is one sample. Change the rubric when a pattern repeats across digests, not after every single one; the v2 skeptic trigger (14 digests, more than half of top picks weak) works the same way.
