@@ -8,6 +8,14 @@ stack_exchange:
     site: "electronics"
   - name: "Robotics Stack Exchange"
     site: "robotics"
+  # Added 2026-12-11 for the Interest rubric question. These sites are quiet:
+  # their 50 newest questions span roughly 115, 200 and 565 days.
+  - name: "Quantum Computing Stack Exchange"
+    site: "quantumcomputing"
+  - name: "Ethereum Stack Exchange"
+    site: "ethereum"
+  - name: "Internet of Things Stack Exchange"
+    site: "iot"
 
 hn_ask:
   enabled: true

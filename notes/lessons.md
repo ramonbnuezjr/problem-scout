@@ -7,3 +7,4 @@
 - 2026-12-11: Apply a cap after taking turns across sources, and make every fetcher fail alone — fetch order decided the whole digest, and an HN outage could have crashed the run.
 - 2026-12-11: config/rubric.yaml was never read — the model saw only five score names; a test that loads the real config file proves it is wired in.
 - 2026-12-11: Even a dislike is a data point — "none of these appeal" exposed an unread rubric, a missing Interest question, and help-desk-heavy sources; trace a reaction to its cause before changing the rubric.
+- 2026-12-11: Check a source's pace before adding it — Quantum Computing, Ethereum and IoT Stack Exchange post every 2–11 days, so their first run brings a months-old backlog and later runs bring little.
