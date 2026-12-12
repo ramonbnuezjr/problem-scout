@@ -4,3 +4,4 @@
 - 2026-12-10: Prefer sources that welcome automated access (Stack Exchange API) over ones that block it (Reddit RSS); a polite User-Agent cannot change a site's policy.
 - 2026-12-10: Check a score's real range before setting a threshold — raw BM25 points (38–95) against a 0–1 cutoff of 0.45 dropped every post; normalize against a self-match.
 - 2026-12-10: Name the JSON shape in the prompt, reject any other shape in the parser, and keep the raw reply — a silent default turned a Claude reply into an empty digest that could not be diagnosed.
+- 2026-12-11: Apply a cap after taking turns across sources, and make every fetcher fail alone — fetch order decided the whole digest, and an HN outage could have crashed the run.

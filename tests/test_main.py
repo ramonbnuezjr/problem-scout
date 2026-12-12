@@ -117,3 +117,25 @@ def test_only_posts_sent_to_the_model_are_marked_seen(tmp_path, monkeypatch):
     assert len(sent) == main.MAX_CANDIDATES
     assert all(memory.contains_link(post.link) for post in sent)
     assert not any(memory.contains_link(post.link) for post in posts[len(sent):])
+
+
+def test_take_turns_gives_each_source_a_fair_share():
+    from scout.main import take_turns
+
+    def batch(source, count):
+        return [
+            Post(f"{source} {n}", "", source, f"https://x/{source}/{n}", "Sam", "")
+            for n in range(count)
+        ]
+
+    pi, ee, robotics = batch("Pi", 16), batch("EE", 13), batch("Robotics", 27)
+
+    ordered = take_turns(pi + ee + robotics)
+
+    assert [post.source for post in ordered[:6]] == [
+        "Pi", "EE", "Robotics", "Pi", "EE", "Robotics",
+    ]
+    assert sorted(ordered, key=id) == sorted(pi + ee + robotics, key=id)
+    assert [post for post in ordered if post.source == "Pi"] == pi
+    first_30 = [post.source for post in ordered[:30]]
+    assert first_30.count("Robotics") == 10

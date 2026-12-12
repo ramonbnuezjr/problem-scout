@@ -173,3 +173,25 @@ def test_empty_sources_includes_stack_exchange_sites():
     }
 
     assert fetch.empty_sources(sources, []) == ["SE Pi"]
+
+
+def test_hn_outage_returns_no_posts_and_warns(monkeypatch, caplog):
+    monkeypatch.setattr(
+        fetch.requests,
+        "get",
+        lambda *args, **kwargs: FakeResponse({}, status_code=503),
+    )
+
+    with caplog.at_level("WARNING"):
+        assert fetch.fetch_hn_ask() == []
+
+    assert "Hacker News" in caplog.text
+
+
+def test_hn_connection_error_returns_no_posts(monkeypatch):
+    def refuse(*args, **kwargs):
+        raise fetch.requests.ConnectionError("network down")
+
+    monkeypatch.setattr(fetch.requests, "get", refuse)
+
+    assert fetch.fetch_hn_ask() == []

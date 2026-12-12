@@ -73,15 +73,22 @@ def fetch_rss_feeds(sources: dict) -> list[Post]:
 def fetch_hn_ask(limit: int = 100) -> list[Post]:
     url = "https://hn.algolia.com/api/v1/search_by_date"
     params = {"tags": "ask_hn", "hitsPerPage": limit}
-    response = requests.get(
-        url,
-        params=params,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-    )
-    response.raise_for_status()
+    try:
+        response = requests.get(
+            url,
+            params=params,
+            headers={"User-Agent": USER_AGENT},
+            timeout=20,
+        )
+        response.raise_for_status()
+        hits = response.json().get("hits", [])
+    except (requests.RequestException, ValueError) as error:
+        # An outage costs this one source, not the whole run; the run's
+        # status will list it as silent.
+        logger.warning("Hacker News Ask HN failed: %s", error)
+        return []
     posts: list[Post] = []
-    for hit in response.json().get("hits", []):
+    for hit in hits:
         title = (hit.get("title") or "").strip()
         text = (hit.get("story_text") or hit.get("comment_text") or "").strip()
         if not title:

@@ -120,3 +120,19 @@ The prompt now states the exact shape, `{"entries": [...]}`. The parser raises a
 - Write the output shape into the prompt and check that exact shape in the parser; never default to "nothing".
 - Keep the last raw model reply so a surprising run can be diagnosed without paying for another call.
 - Mark items "seen" only after they were actually judged.
+
+## 2026-12-11 — A cap needs a fair order; one source's outage should cost one source
+
+### Issue
+
+The model sees at most 30 posts per run, taken in fetch order. On 2026-12-10 that meant 16 Raspberry Pi, 13 Electrical Engineering, and only 1 of 27 Robotics questions — every pick came from the first site fetched. Separately, the Hacker News fetcher raised on any network or HTTP error, so an HN outage would crash the whole 06:00 run.
+
+### Solution
+
+`take_turns` reorders candidates so each source contributes one post per round (A1, B1, C1, A2, ...) before the cap is applied; order within a source is kept. The HN fetcher now logs a warning and returns no posts on failure, matching the Stack Exchange fetcher; the run status lists HN as silent.
+
+### Application
+
+- When a limit cuts a list, decide who gets cut on purpose; "first come, first served" favors whatever happens to run first.
+- Every source fetcher should fail on its own: log, return nothing, and let the run's status report it.
+- Fair ordering only shares out what exists — on a day one source has a backlog, it will still dominate.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from itertools import zip_longest
 import logging
 import sys
 
@@ -51,6 +52,23 @@ def dedupe_against_history(
     ]
 
 
+def take_turns(posts: list[Post]) -> list[Post]:
+    """Reorder posts so each source takes a turn: A1, B1, C1, A2, B2, ...
+
+    Without this, the per-run cap would fill up with whichever source was
+    fetched first. Order within each source is kept.
+    """
+    groups: dict[str, list[Post]] = {}
+    for post in posts:
+        groups.setdefault(post.source, []).append(post)
+    return [
+        post
+        for round_ in zip_longest(*groups.values())
+        for post in round_
+        if post is not None
+    ]
+
+
 def run_status(silent: list[str], fresh: int, candidates: int) -> str:
     """Summarize a run as "ok" or a warning naming what went quietly wrong."""
     warnings = []
@@ -80,7 +98,7 @@ def run_daily(root: str = ".") -> str:
     try:
         # Only posts the model actually judged are marked seen; the rest stay
         # eligible for the next run.
-        scored = candidates[:MAX_CANDIDATES]
+        scored = take_turns(candidates)[:MAX_CANDIDATES]
         entries = score_with_claude(scored, prompt, raw_output_path=raw_output)
         entries = entries[:5]
         digest = write_digest(entries, f"{root}/reports")
