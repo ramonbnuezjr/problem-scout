@@ -5,6 +5,7 @@ nothing is strong enough.
 Score each candidate on every rubric question listed at the end of this prompt,
 using integers from 1 to 5.
 Do not invent a person or source. Preserve the candidate's supplied person/context.
+Do not guess pronouns from names: refer to people by name or as "they".
 Prefer problems that are specific, recent, buildable, and attributable to a real person.
 
 For each selected candidate, put one object in "entries" with:

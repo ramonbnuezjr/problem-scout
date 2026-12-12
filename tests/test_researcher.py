@@ -138,7 +138,7 @@ def test_full_rubric_questions_reach_the_model(
 def test_project_rubric_has_interest_question():
     rubric = researcher.load_rubric("config/rubric.yaml")
     interest = next(item for item in rubric if item["name"] == "Interest")
-    for area in ("quantum computing", "blockchain", "robotics", "home"):
+    for area in ("quantum computing", "blockchain", "robotics", "home", "cybersecurity"):
         assert area in interest["question"].lower()
 
 
@@ -187,3 +187,14 @@ def test_prompt_asks_for_summary_and_cost():
     prompt = open("prompts/researcher.md", encoding="utf-8").read()
     assert "- asked:" in prompt
     assert "- cost:" in prompt
+
+
+def test_kit_question_counts_only_the_owners_hardware():
+    rubric = researcher.load_rubric("config/rubric.yaml")
+    kit = next(item for item in rubric if item["name"] == "Kit")["question"].lower()
+    assert "not the asker" in kit
+
+
+def test_prompt_does_not_guess_pronouns():
+    prompt = open("prompts/researcher.md", encoding="utf-8").read().lower()
+    assert "do not guess pronouns" in prompt

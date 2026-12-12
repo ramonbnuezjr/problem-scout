@@ -7,15 +7,18 @@ scores:
     question: Can you build a first version in 6 blocks or fewer?
   - name: Kit
     question: >-
-      How much would you need to buy beyond the kit list? 5 = nothing;
-      4 = under $15; 3 = $15-30; 2 = $30-50; 1 = over $50, or needs a tool or
-      platform listed as not owned.
+      How much would you need to buy beyond the kit list to build and test it
+      yourself? Count only the kit list, not the asker's equipment: if the
+      problem runs on hardware the asker has and you don't, price that
+      hardware. 5 = nothing; 4 = under $15; 3 = $15-30; 2 = $30-50; 1 = over
+      $50, or needs a tool or platform listed as not owned.
   - name: Story
     question: Would the build teach something worth a post?
   - name: Interest
     question: >-
       Does it touch an area you find interesting: AI agents and voice;
       displays, sensors, and enclosures; home and family; robotics and drones;
-      quantum computing; or blockchain? Interest does not depend on owned
+      quantum computing; blockchain; or cybersecurity, including AI and agent
+      security (prompt injection, protecting and using agents)? Interest does not depend on owned
       hardware (no robot or drone is owned yet; Kit covers that). New things to
       build and fixes for broken setups count equally.

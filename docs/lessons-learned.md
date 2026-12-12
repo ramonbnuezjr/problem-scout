@@ -186,3 +186,21 @@ The owned-hardware list moved to `config/kit.yaml`, kept local (gitignored, beca
 - List only confirmed absences as "not owned"; unknowns are not absences.
 - Keep personal details out of a public repository; commit an example file instead.
 - A reader can only react to what the report shows — give them the context needed to judge.
+
+## 2026-12-11 — "Your hardware" must not mean "the asker's hardware"
+
+### Issue
+
+After Kit was tied to a $50 limit, the next digest scored an RV owner's Home Assistant problem as "$0 … on hardware you already run", although the hardware (a GPS router and the asker's Home Assistant setup) belongs to the asker, not the owner. All five picks scored Kit 5 and Interest 5, so neither question separated them, and the picks swung from hardware-heavy to pure software. The summaries also guessed "he" from posters' names.
+
+### Solution
+
+The Kit question now says to count only the kit list, not the asker's equipment, and to price any hardware the asker has that the owner lacks. The prompt now says to refer to people by name or as "they" rather than guessing pronouns from names.
+
+### Application
+
+- Fixing one scoring weakness exposes the next: a strict cost limit favors $0 software. Watch whether picks keep a mix before adding a rule for it.
+- A rubric question every pick maxes out has stopped ranking; note it, and change it only if it persists.
+- Write whose perspective a question takes ("you", not "the asker") into the question itself.
+
+**Update 2026-12-11:** Cybersecurity, including AI and agent security, was added to the Interest areas at the owner's request. No current source covers it beyond Hacker News.
