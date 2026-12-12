@@ -16,6 +16,9 @@ stack_exchange:
     site: "ethereum"
   - name: "Internet of Things Stack Exchange"
     site: "iot"
+  # Added 2026-12-11 for the cybersecurity interest; 50 newest span ~103 days.
+  - name: "Information Security Stack Exchange"
+    site: "security"
 
 hn_ask:
   enabled: true

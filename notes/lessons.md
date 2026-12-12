@@ -11,3 +11,4 @@
 - 2026-12-11: Score Kit against the real inventory with a $50 limit — the 5-item list made a $0 build look like it needed new hardware; keep the inventory local because the repo is public.
 - 2026-12-11: Say whose hardware Kit counts — Claude priced an asker's GPS router as "$0, already owned"; and never guess pronouns from names.
 - 2026-12-11: Added cybersecurity (including AI and agent security) to Interest — a new interest only pays off once a source brings that material in.
+- 2026-12-11: Added Information Security Stack Exchange so the cybersecurity interest has material; picks should stay on the defending side (protect, detect, harden).

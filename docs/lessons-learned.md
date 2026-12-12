@@ -204,3 +204,5 @@ The Kit question now says to count only the kit list, not the asker's equipment,
 - Write whose perspective a question takes ("you", not "the asker") into the question itself.
 
 **Update 2026-12-11:** Cybersecurity, including AI and agent security, was added to the Interest areas at the owner's request. No current source covers it beyond Hacker News.
+
+**Update 2026-12-11:** Information Security Stack Exchange was added as a source for the cybersecurity interest. Picks should stay on the defending side; if a digest suggests attacking systems the owner does not control, add that rule to the prompt explicitly.
