@@ -17,11 +17,16 @@ def write_digest(
         lines.extend(["No strong problems found today.", ""])
     for entry in entries:
         scores = entry.get("scores", {})
+        optional = []
+        if entry.get("asked"):
+            optional.append(f"What they asked: {entry['asked']}")
         lines.extend([
             f"## {entry.get('title', 'Untitled problem')}",
             f"Source: {entry.get('source', 'unknown')}, {entry.get('link', '')}",
             f"Who has it: {entry.get('person') or entry.get('who') or 'unknown'}",
+            *optional,
             f"Build idea: {entry.get('build', 'No build idea returned')}",
+            *([f"Extra cost: {entry['cost']}"] if entry.get("cost") else []),
             "Scores: " + " · ".join(
                 f"{name} {scores.get(name, 0)}" for name in (score_names or list(scores))
             ),

@@ -169,3 +169,20 @@ The reaction was treated as data and traced. It exposed three separate causes: t
 - A reaction you don't like — "none of these appeal to me" — is as useful as one you do. Record it rather than shrugging it off.
 - A dislike says something is off, not which part. Trace it before changing anything: is the rubric actually being used? Is a question missing? Are the sources bringing in the right material? Is the model misreading the question?
 - One reaction is one sample. Change the rubric when a pattern repeats across digests, not after every single one; the v2 skeptic trigger (14 digests, more than half of top picks weak) works the same way.
+
+## 2026-12-11 — Score cost against the real inventory, and show the reader the context
+
+### Issue
+
+The owner liked all four 2026-12-11 picks once given context, but three needed hardware costing $100–250. The Kit question listed 5 owned items; the owner's private lab inventory lists far more. Against the real inventory, the dog-bark alert needs nothing new, while the old list implied buying a doorbell. The digest also gave only a title and a one-line idea, so picks could not be judged without opening each link.
+
+### Solution
+
+The owned-hardware list moved to `config/kit.yaml`, kept local (gitignored, because the repository is public); `config/kit.example.yaml` is committed as a template. The kit list is sent to the model. Kit is now scored by extra spend against a $50 per-project limit (5 = nothing, 1 = over $50 or needs a tool or platform not owned). Each pick now includes "What they asked" (two or three sentences from the original post) and "Extra cost" with named parts.
+
+### Application
+
+- "How much would I spend?" can only be answered against an accurate inventory; keep it current when hardware is bought.
+- List only confirmed absences as "not owned"; unknowns are not absences.
+- Keep personal details out of a public repository; commit an example file instead.
+- A reader can only react to what the report shows — give them the context needed to judge.

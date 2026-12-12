@@ -6,7 +6,10 @@ scores:
   - name: Effort
     question: Can you build a first version in 6 blocks or fewer?
   - name: Kit
-    question: Can you start with what you own (Pi 5, Camera Module 3, OLED, LCD1602, DHT11)?
+    question: >-
+      How much would you need to buy beyond the kit list? 5 = nothing;
+      4 = under $15; 3 = $15-30; 2 = $30-50; 1 = over $50, or needs a tool or
+      platform listed as not owned.
   - name: Story
     question: Would the build teach something worth a post?
   - name: Interest

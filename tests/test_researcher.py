@@ -140,3 +140,50 @@ def test_project_rubric_has_interest_question():
     interest = next(item for item in rubric if item["name"] == "Interest")
     for area in ("quantum computing", "blockchain", "robotics", "home"):
         assert area in interest["question"].lower()
+
+
+KIT_YAML = """owned:
+  - Raspberry Pi 5
+  - PIR motion sensor
+not_owned:
+  - soldering iron
+"""
+
+
+def test_kit_list_reaches_the_model(monkeypatch, prompt_file, fake_claude, tmp_path):
+    kit_path = tmp_path / "kit.yaml"
+    kit_path.write_text(KIT_YAML, encoding="utf-8")
+    sent = {}
+
+    def fake_run(args, **kwargs):
+        sent["prompt"] = args[2]
+        return subprocess.CompletedProcess(args, 0, stdout='{"entries": []}', stderr="")
+
+    monkeypatch.setattr(researcher.subprocess, "run", fake_run)
+
+    researcher.score_with_claude([POST], prompt_file, kit_path=str(kit_path))
+
+    assert "- PIR motion sensor" in sent["prompt"]
+    assert "Not owned" in sent["prompt"]
+    assert "- soldering iron" in sent["prompt"]
+
+
+def test_load_kit_requires_owned_list(tmp_path):
+    path = tmp_path / "kit.yaml"
+    path.write_text("not_owned:\n  - drone\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="owned"):
+        researcher.load_kit(str(path))
+
+
+def test_kit_question_uses_fifty_dollar_limit():
+    rubric = researcher.load_rubric("config/rubric.yaml")
+    kit = next(item for item in rubric if item["name"] == "Kit")
+    assert "$50" in kit["question"]
+    assert "kit list" in kit["question"].lower()
+
+
+def test_prompt_asks_for_summary_and_cost():
+    prompt = open("prompts/researcher.md", encoding="utf-8").read()
+    assert "- asked:" in prompt
+    assert "- cost:" in prompt

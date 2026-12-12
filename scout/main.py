@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 from itertools import zip_longest
 import logging
 import sys
@@ -79,6 +80,17 @@ def run_status(silent: list[str], fresh: int, candidates: int) -> str:
     return f"warn: {'; '.join(warnings)}" if warnings else "ok"
 
 
+def kit_path(root: str) -> str:
+    """Return the private kit list if present, else the committed example."""
+    private = f"{root}/config/kit.yaml"
+    if os.path.exists(private):
+        return private
+    logging.getLogger(__name__).warning(
+        "config/kit.yaml not found; scoring Kit against kit.example.yaml"
+    )
+    return f"{root}/config/kit.example.yaml"
+
+
 def run_daily(root: str = ".") -> str:
     sources = f"{root}/config/sources.yaml"
     prompt = f"{root}/prompts/researcher.md"
@@ -101,7 +113,11 @@ def run_daily(root: str = ".") -> str:
         # eligible for the next run.
         scored = take_turns(candidates)[:MAX_CANDIDATES]
         entries = score_with_claude(
-            scored, prompt, raw_output_path=raw_output, rubric_path=rubric_path
+            scored,
+            prompt,
+            raw_output_path=raw_output,
+            rubric_path=rubric_path,
+            kit_path=kit_path(root),
         )
         entries = entries[:5]
         names = [item["name"] for item in load_rubric(rubric_path)]

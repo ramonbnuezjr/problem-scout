@@ -1,0 +1,10 @@
+# Example kit list. Copy to config/kit.yaml (gitignored) and list your own
+# hardware there; Problem Scout falls back to this file if kit.yaml is missing.
+owned:
+  - Raspberry Pi 5 (8 GB)
+  - Raspberry Pi Camera Module 3
+  - Breadboard, jumper wires, and assorted resistors and LEDs
+  - DHT11 temperature and humidity sensor
+not_owned:
+  - soldering iron
+  - 3D printer

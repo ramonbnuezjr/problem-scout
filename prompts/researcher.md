@@ -12,7 +12,11 @@ For each selected candidate, put one object in "entries" with:
 - source: supplied source name
 - link: supplied URL
 - who: named person or transparent description from the post
-- build: one short idea using affordable hardware or a script
+- asked: two or three plain sentences on what the person is trying to do and
+  where they are stuck, so a reader can judge the pick without opening the link
+- build: one short idea, preferring hardware on the kit list
+- cost: estimated extra spend beyond the kit list, with the parts named
+  (e.g. "$0: uses owned PIR sensor and speaker" or "~$150: depth camera")
 - scores: object with one integer per rubric name, e.g. {"Real": 4, ...}
 - why: one sentence explaining the cut
 

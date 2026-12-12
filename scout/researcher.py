@@ -46,11 +46,35 @@ def rubric_block(rubric: list[dict]) -> str:
     return "Rubric (score each from 1 to 5):\n" + "\n".join(lines)
 
 
+def load_kit(path: str) -> dict:
+    """Read the owned-hardware list: {"owned": [...], "not_owned": [...]}.
+
+    Raises:
+        ValueError: if the file has no non-empty "owned" list.
+    """
+    with open(path, encoding="utf-8") as handle:
+        data = yaml.safe_load(handle) or {}
+    if not isinstance(data.get("owned"), list) or not data["owned"]:
+        raise ValueError(f"Kit file needs a non-empty 'owned' list: {path}")
+    return {"owned": data["owned"], "not_owned": data.get("not_owned") or []}
+
+
+def kit_block(kit: dict) -> str:
+    """Format the kit list for the prompt."""
+    lines = ["Kit list (hardware the owner already has):"]
+    lines += [f"- {item}" for item in kit["owned"]]
+    if kit["not_owned"]:
+        lines.append("Not owned (anything needing these costs extra):")
+        lines += [f"- {item}" for item in kit["not_owned"]]
+    return "\n".join(lines)
+
+
 def score_with_claude(
     posts: list[Post],
     prompt_path: str,
     raw_output_path: str | None = None,
     rubric_path: str | None = None,
+    kit_path: str | None = None,
 ) -> list[dict]:
     """Ask Claude Code to score posts and return the selected entries.
 
@@ -63,6 +87,8 @@ def score_with_claude(
     prompt = Path(prompt_path).read_text(encoding="utf-8")
     if rubric_path:
         prompt = f"{prompt}\n\n{rubric_block(load_rubric(rubric_path))}"
+    if kit_path:
+        prompt = f"{prompt}\n\n{kit_block(load_kit(kit_path))}"
     payload = json.dumps([build_model_input(post) for post in posts], ensure_ascii=False)
     command = shutil.which("claude")
 

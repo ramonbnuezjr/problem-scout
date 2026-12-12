@@ -8,3 +8,4 @@
 - 2026-12-11: config/rubric.yaml was never read — the model saw only five score names; a test that loads the real config file proves it is wired in.
 - 2026-12-11: Even a dislike is a data point — "none of these appeal" exposed an unread rubric, a missing Interest question, and help-desk-heavy sources; trace a reaction to its cause before changing the rubric.
 - 2026-12-11: Check a source's pace before adding it — Quantum Computing, Ethereum and IoT Stack Exchange post every 2–11 days, so their first run brings a months-old backlog and later runs bring little.
+- 2026-12-11: Score Kit against the real inventory with a $50 limit — the 5-item list made a $0 build look like it needed new hardware; keep the inventory local because the repo is public.

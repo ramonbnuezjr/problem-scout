@@ -95,6 +95,7 @@ def test_only_posts_sent_to_the_model_are_marked_seen(tmp_path, monkeypatch):
     (tmp_path / "config" / "rubric.yaml").write_text(
         "scores:\n  - name: Real\n    question: Is someone stuck?\n"
     )
+    (tmp_path / "config" / "kit.example.yaml").write_text("owned:\n  - Pi 5\n")
     (tmp_path / "prompts").mkdir()
     (tmp_path / "prompts" / "researcher.md").write_text("Score.")
     posts = [
@@ -107,7 +108,7 @@ def test_only_posts_sent_to_the_model_are_marked_seen(tmp_path, monkeypatch):
     ]
     sent = []
 
-    def fake_score(batch, prompt_path, raw_output_path=None, rubric_path=None):
+    def fake_score(batch, prompt_path, raw_output_path=None, rubric_path=None, kit_path=None):
         sent.extend(batch)
         return []
 
@@ -142,3 +143,14 @@ def test_take_turns_gives_each_source_a_fair_share():
     assert [post for post in ordered if post.source == "Pi"] == pi
     first_30 = [post.source for post in ordered[:30]]
     assert first_30.count("Robotics") == 10
+
+
+def test_kit_path_prefers_private_file_over_example(tmp_path):
+    from scout.main import kit_path
+
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "kit.example.yaml").write_text("owned: [a]\n")
+    assert kit_path(str(tmp_path)).endswith("kit.example.yaml")
+
+    (tmp_path / "config" / "kit.yaml").write_text("owned: [b]\n")
+    assert kit_path(str(tmp_path)).endswith("config/kit.yaml")

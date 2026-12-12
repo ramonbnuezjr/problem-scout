@@ -4,6 +4,7 @@ __pycache__/
 .data/
 data/scout.db
 data/last_model_output.txt
+config/kit.yaml
 .env
 reports/*.md
 *.egg-info/
